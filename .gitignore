@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.ejemplo
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log
+.DS_Store
+Thumbs.db
+_fuentes/
+datos_originales/
+*.xlsx
+*.csv
+!datos/README.md
