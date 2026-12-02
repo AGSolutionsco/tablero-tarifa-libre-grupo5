@@ -6,6 +6,17 @@ from datetime import date, datetime, timedelta
 
 
 # ---------------------------------------------------------------------
+# Configuración del periodo del proyecto
+# ---------------------------------------------------------------------
+
+FECHA_INICIO_PROYECTO = date(2025, 11, 1)
+
+# La primera semana comienza antes del periodo declarado,
+# pero contiene el 1 de noviembre y pertenece al proyecto.
+PRIMERA_SEMANA_PROYECTO = date(2025, 10, 27)
+
+
+# ---------------------------------------------------------------------
 # Validación de fechas
 # ---------------------------------------------------------------------
 
@@ -82,12 +93,16 @@ def normalizar_filtros(fecha_inicio=None, fecha_fin=None, zona=None):
 def validar_columna_sql(columna):
     """
     Acepta nombres de columnas escritos en el código,
-    opcionalmente precedidos por un alias: s.fecha_hora_solicitud.
+    opcionalmente precedidos por un alias.
+    Ejemplo: s.fecha_hora_solicitud.
+
     No acepta valores introducidos por el usuario.
     """
 
-    patron = r"[A-Za-z_][A-Za-z0-9_]*"
+    if not isinstance(columna, str):
+        raise ValueError("Nombre de columna SQL inválido.")
 
+    patron = r"[A-Za-z_][A-Za-z0-9_]*"
     partes = columna.split(".")
 
     if not partes or len(partes) > 2:
@@ -102,7 +117,6 @@ def validar_columna_sql(columna):
 # ---------------------------------------------------------------------
 # Construcción de condiciones SQL
 # ---------------------------------------------------------------------
-
 
 def construir_condiciones_sql(
     fecha_columna,
@@ -119,8 +133,11 @@ def construir_condiciones_sql(
         Para solicitudes con fecha_hora_solicitud.
 
     periodo_semanal=True:
-        Para conexiones_semanales. Cada semana se atribuye
-        al periodo en que comienza.
+        Para conexiones semanales.
+
+        Las semanas se atribuyen al periodo en el que comienzan.
+        Excepción: la primera semana del proyecto comienza el
+        27/10/2025 y pertenece al periodo que inicia el 01/11/2025.
 
     Devuelve:
         (condiciones_sql, parametros)
@@ -142,33 +159,49 @@ def construir_condiciones_sql(
     fin = filtros["fecha_fin"]
     zona = filtros["zona"]
 
-    if periodo_semanal:
+    # -------------------------------------------------------------
+    # Filtro de periodo
+    # -------------------------------------------------------------
 
-        # La semana se atribuye al periodo en que comienza.
-        if inicio is not None:
-            condiciones.append(f"{fecha_columna} >= %s")
-            parametros.append(inicio)
+    if inicio is not None:
 
-        if fin is not None:
-            condiciones.append(f"{fecha_columna} < %s")
-            parametros.append(fin + timedelta(days=1))
+        inicio_consulta = inicio
 
-    else:
+        if (
+            periodo_semanal
+            and inicio == FECHA_INICIO_PROYECTO
+        ):
+            # Incluir la primera semana que contiene el 01/11/2025.
+            inicio_consulta = PRIMERA_SEMANA_PROYECTO
 
-        # Filtros normales para solicitudes de viaje.
-        if inicio is not None:
-            condiciones.append(f"{fecha_columna} >= %s")
-            parametros.append(inicio)
+        condiciones.append(
+            f"{fecha_columna} >= %s"
+        )
+        parametros.append(inicio_consulta)
 
-        if fin is not None:
-            condiciones.append(f"{fecha_columna} < %s")
-            parametros.append(fin + timedelta(days=1))
+    if fin is not None:
 
-    # Filtro de zona, cuando se selecciona una zona concreta.
+        # El límite final es exclusivo.
+        # Esto permite incluir todos los registros del último día.
+        condiciones.append(
+            f"{fecha_columna} < %s"
+        )
+        parametros.append(fin + timedelta(days=1))
+
+    # -------------------------------------------------------------
+    # Filtro de zona
+    # -------------------------------------------------------------
+
     if zona is not None:
-        condiciones.append(f"{zona_columna} = %s")
+        condiciones.append(
+            f"{zona_columna} = %s"
+        )
         parametros.append(zona)
 
-    clausula = " AND ".join(condiciones) if condiciones else "TRUE"
+    clausula = (
+        " AND ".join(condiciones)
+        if condiciones
+        else "TRUE"
+    )
 
     return clausula, tuple(parametros)
