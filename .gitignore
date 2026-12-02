@@ -13,3 +13,4 @@ datos_originales/
 *.xlsx
 *.csv
 !datos/README.md
+.pytest_cache/
