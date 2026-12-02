@@ -93,7 +93,9 @@ def test_filtro_semanal():
         periodo_semanal=True
     )
 
-    assert "INTERVAL '6 days'" in sql
+    assert "c.semana >= %s" in sql
+    assert "c.semana < %s" in sql
+    assert "INTERVAL '6 days'" not in sql
     assert "d.cod_zona_habitual = %s" in sql
     assert parametros == (
         date(2025, 11, 1),
