@@ -142,16 +142,14 @@ def construir_condiciones_sql(
     zona = filtros["zona"]
 
     if periodo_semanal:
-        # Una semana comienza el lunes y termina el domingo.
-        if inicio is not None:
-            condiciones.append(
-                f"({fecha_columna} + INTERVAL '6 days') >= %s"
-            )
-            parametros.append(inicio)
+    # La semana se atribuye al periodo en que comienza (lunes).
+    if inicio is not None:
+        condiciones.append(f"{fecha_columna} >= %s")
+        parametros.append(inicio)
 
-        if fin is not None:
-            condiciones.append(f"{fecha_columna} < %s")
-            parametros.append(fin + timedelta(days=1))
+    if fin is not None:
+        condiciones.append(f"{fecha_columna} < %s")
+        parametros.append(fin + timedelta(days=1))
 
     else:
         # El límite final es exclusivo para incluir todo el último día.
