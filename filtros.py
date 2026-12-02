@@ -103,6 +103,7 @@ def validar_columna_sql(columna):
 # Construcción de condiciones SQL
 # ---------------------------------------------------------------------
 
+
 def construir_condiciones_sql(
     fecha_columna,
     zona_columna,
@@ -118,8 +119,8 @@ def construir_condiciones_sql(
         Para solicitudes con fecha_hora_solicitud.
 
     periodo_semanal=True:
-        Para conexiones_semanales. Incluye semanas que se
-        superponen al periodo seleccionado.
+        Para conexiones_semanales. Cada semana se atribuye
+        al periodo en que comienza.
 
     Devuelve:
         (condiciones_sql, parametros)
@@ -142,17 +143,8 @@ def construir_condiciones_sql(
     zona = filtros["zona"]
 
     if periodo_semanal:
-    # La semana se atribuye al periodo en que comienza (lunes).
-    if inicio is not None:
-        condiciones.append(f"{fecha_columna} >= %s")
-        parametros.append(inicio)
 
-    if fin is not None:
-        condiciones.append(f"{fecha_columna} < %s")
-        parametros.append(fin + timedelta(days=1))
-
-    else:
-        # El límite final es exclusivo para incluir todo el último día.
+        # La semana se atribuye al periodo en que comienza.
         if inicio is not None:
             condiciones.append(f"{fecha_columna} >= %s")
             parametros.append(inicio)
@@ -161,6 +153,18 @@ def construir_condiciones_sql(
             condiciones.append(f"{fecha_columna} < %s")
             parametros.append(fin + timedelta(days=1))
 
+    else:
+
+        # Filtros normales para solicitudes de viaje.
+        if inicio is not None:
+            condiciones.append(f"{fecha_columna} >= %s")
+            parametros.append(inicio)
+
+        if fin is not None:
+            condiciones.append(f"{fecha_columna} < %s")
+            parametros.append(fin + timedelta(days=1))
+
+    # Filtro de zona, cuando se selecciona una zona concreta.
     if zona is not None:
         condiciones.append(f"{zona_columna} = %s")
         parametros.append(zona)
