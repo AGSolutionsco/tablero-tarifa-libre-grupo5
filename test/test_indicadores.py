@@ -188,3 +188,106 @@ def test_calcular_todos_los_indicadores():
 
     assert len(conn.consultas) == 6
 
+
+
+# ------------------------------------------------------------------
+# Comprobación automática contra un cálculo manual con datos pequeños
+# ------------------------------------------------------------------
+
+import sqlite3
+
+
+class CursorSQLite:
+    """Adaptador mínimo para ejecutar el SELECT generado en SQLite.
+
+    La consulta de viajes completados usa SQL estándar (CASE, SUM,
+    COUNT y NULLIF). Solo se adapta el marcador de parámetros de
+    psycopg2 (%s) al marcador posicional de sqlite3 (?).
+    """
+
+    def __init__(self, cursor):
+        self._cursor = cursor
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self._cursor.close()
+        return False
+
+    def execute(self, consulta, parametros):
+        consulta_sqlite = consulta.replace("%s", "?")
+        parametros_sqlite = tuple(
+            valor.isoformat() if isinstance(valor, date) else valor
+            for valor in parametros
+        )
+        self._cursor.execute(consulta_sqlite, parametros_sqlite)
+
+    def fetchone(self):
+        return self._cursor.fetchone()
+
+
+class ConexionSQLite:
+    """Expone la interfaz cursor() que necesita calcular_indicador."""
+
+    def __init__(self, conexion):
+        self._conexion = conexion
+
+    def cursor(self):
+        return CursorSQLite(self._conexion.cursor())
+
+    def close(self):
+        self._conexion.close()
+
+
+def test_viajes_completados_coincide_con_calculo_manual_en_datos_pequenos():
+    """Ejecuta el SQL del indicador y lo contrasta con el cálculo manual."""
+
+    filas = [
+        ("2026-05-03", "Z05", "Completado"),
+        ("2026-05-04", "Z05", "Completado"),
+        ("2026-05-05", "Z05", "Sin conductor"),
+        ("2026-05-06", "Z05", "Cancelado por pasajero"),
+        ("2026-05-07", "Z06", "Completado"),  # Otra zona: se excluye.
+        ("2026-04-30", "Z05", "Completado"),  # Fuera del periodo: se excluye.
+    ]
+
+    # Cálculo manual independiente aplicando el mismo periodo y la zona
+    # seleccionada, sin utilizar la consulta SQL.
+    filas_filtradas = [
+        fila for fila in filas
+        if "2026-05-01" <= fila[0] < "2026-06-01" and fila[1] == "Z05"
+    ]
+    total_solicitudes = len(filas_filtradas)
+    viajes_completados = sum(estado == "Completado" for _, _, estado in filas_filtradas)
+    valor_manual = 100.0 * viajes_completados / total_solicitudes
+
+    conexion_sqlite = sqlite3.connect(":memory:")
+    try:
+        conexion_sqlite.execute(
+            """CREATE TABLE solicitud (
+                fecha_hora_solicitud TEXT NOT NULL,
+                cod_zona_origen TEXT NOT NULL,
+                estado TEXT NOT NULL
+            )"""
+        )
+        conexion_sqlite.executemany(
+            "INSERT INTO solicitud VALUES (?, ?, ?)",
+            filas,
+        )
+        conexion_sqlite.commit()
+
+        resultado = calcular_indicador(
+            ConexionSQLite(conexion_sqlite),
+            "viajes_completados",
+            "2026-05-01",
+            "2026-05-31",
+            "Z05",
+        )
+
+        assert total_solicitudes == 4
+        assert viajes_completados == 2
+        assert valor_manual == 50.0
+        assert resultado["valor"] == pytest.approx(valor_manual)
+    finally:
+        conexion_sqlite.close()
