@@ -3,7 +3,7 @@
 Incluye el tablero de indicadores y conserva la pantalla de carga del Momento 2.
 
 Ejecución local:
-    py app_carga_momento3_auth.py
+    py app_carga.py
     http://127.0.0.1:8050
 
 Requiere FLASK_SECRET_KEY en el archivo .env. Incluye inicio de sesión,
