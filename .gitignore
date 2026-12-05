@@ -14,3 +14,5 @@ datos_originales/
 *.csv
 !datos/README.md
 .pytest_cache/
+scripts/_*.py
+documentos/_m4_filled_tmp.docx

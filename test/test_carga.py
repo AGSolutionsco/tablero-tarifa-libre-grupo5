@@ -102,6 +102,18 @@ def test_viaje_sin_conductor_no_se_rechaza():
     assert r.cargadas == 1 and r.buenas[0][1]["id_conductor"] is None
 
 
+def test_id_viaje_se_califica_con_el_anio():
+    """El mismo código de viaje en 2025 y 2026 no se pisan entre sí."""
+    r = cargar([
+        solicitud(id_viaje="V0001461", fecha_hora_solicitud=datetime(2025, 11, 7, 10, 0)),
+        solicitud(id_viaje="V0001461", fecha_hora_solicitud=datetime(2026, 11, 7, 18, 0)),
+    ])
+    assert r.cargadas == 2
+    assert r.buenas[0][1]["id_viaje"] == "V0001461-2025"
+    assert r.buenas[1][1]["id_viaje"] == "V0001461-2026"
+    assert any(a[1] == "id_viaje" for a in r.ajustes)
+
+
 # 9 -- conductor que no existe se rechaza
 def test_conductor_inexistente_se_rechaza():
     r = cargar([solicitud(id_conductor="CD9999")])

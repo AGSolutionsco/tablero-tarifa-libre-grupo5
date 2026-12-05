@@ -16,9 +16,11 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
-# Periodo declarado por el cliente: noviembre de 2025 a octubre de 2026.
+# Periodo de carga: noviembre de 2025 a noviembre de 2026.
+# Se amplió hasta noviembre de 2026 para admitir el archivo de cierre del Momento 4
+# sin editar el Excel a mano.
 PERIODO_DESDE = datetime(2025, 11, 1)
-PERIODO_HASTA = datetime(2026, 10, 31, 23, 59, 59)
+PERIODO_HASTA = datetime(2026, 11, 30, 23, 59, 59)
 # Las semanas del archivo empiezan el lunes. La del 27/10/2025 contiene el 1 de
 # noviembre, así que pertenece al periodo.
 SEMANA_DESDE = datetime(2025, 10, 27)
@@ -293,6 +295,14 @@ def validador_solicitud(zonas, conductores):
         idv = leer_id(fila["id_viaje"], "id_viaje", r"^V\d+$", aj)
         fecha = leer_fecha(fila["fecha_hora_solicitud"], "fecha_hora_solicitud", aj,
                            PERIODO_DESDE, PERIODO_HASTA)
+        # El cierre de noviembre reutiliza los mismos id_viaje de 2025 con fechas
+        # de 2026. Se califica con el año para no perder el mes nuevo ni editar
+        # el Excel a mano (trazabilidad en fila_ajustada).
+        id_calificado = f"{idv}-{fecha.year}"
+        if id_calificado != idv:
+            aj.append(("id_viaje", idv, id_calificado,
+                       "id_viaje calificado con el año del viaje"))
+            idv = id_calificado
         zo = leer_zona(fila["zona_origen"], "zona_origen", zonas, aj)
         zd = leer_zona(fila["zona_destino"], "zona_destino", zonas, aj)
         km = leer_numero(fila["km_estimados"], "km_estimados", aj, minimo=0)

@@ -70,9 +70,9 @@ CREATE TABLE conductor (
 );
 
 CREATE TABLE solicitud (
-    id_viaje              VARCHAR(12) PRIMARY KEY,
+    id_viaje              VARCHAR(20) PRIMARY KEY,
     fecha_hora_solicitud  TIMESTAMP NOT NULL
-                          CHECK (fecha_hora_solicitud >= '2025-11-01' AND fecha_hora_solicitud < '2026-11-01'),
+                          CHECK (fecha_hora_solicitud >= '2025-11-01' AND fecha_hora_solicitud < '2026-12-01'),
     cod_zona_origen       VARCHAR(4) NOT NULL REFERENCES zona(cod_zona),
     cod_zona_destino      VARCHAR(4) NOT NULL REFERENCES zona(cod_zona),
     km_estimados          NUMERIC(4,1) NOT NULL CHECK (km_estimados >= 0),

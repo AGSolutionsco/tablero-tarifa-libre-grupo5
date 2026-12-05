@@ -1,110 +1,96 @@
-# Tablero de inteligencia de negocios — Tarifa Libre
+# Tablero de inteligencia de negocios — Tarifa Libre (Grupo 5)
 
-Universidad Autónoma del Caribe  
-Facultad de Ingeniería  
-Asignatura: Inteligencia de Negocios  
-Docente: José Antonio Crespo Epiayú (GitHub: `jacrespoe`)  
-Grupo: 5  
-Cliente: Tarifa Libre (cliente 3, sector movilidad)
+Universidad Autónoma del Caribe · Facultad de Ingeniería  
+Asignatura: Inteligencia de Negocios · Docente: José Antonio Crespo Epiayú (`jacrespoe`)  
+Cliente: **Tarifa Libre** (cliente 3, movilidad)  
+**Repositorio:** https://github.com/AGSolutionsco/tablero-tarifa-libre-grupo5
 
-**Repositorio:** https://github.com/AGSolutionsco/tablero-tarifa-libre-grupo5.git
+## Qué es
 
-## Objetivo
+Tablero web para el gerente de operaciones de la ciudad: ver dónde falta oferta de conductores y si la tarifa sugerida se aleja de la acordada. Incluye carga con reglas, seis indicadores con semáforo, filtros, detalle con clic, inicio de sesión (administrador / consulta) y pantalla de carga solo para administradores.
 
-Construir un tablero web que le permita al gerente de operaciones de la ciudad ver, con los datos del cliente, dónde falta oferta de conductores y si la tarifa sugerida se aleja de la tarifa que termina acordándose.
-
-El tablero todavía no está programado ni publicado. Este repositorio arranca con el Momento 1: cliente, indicadores, diseño de la base de datos, diagrama y boceto.
-
-## Pregunta de negocio
-
-¿En qué zonas y horarios dar incentivos para que haya conductores, y cómo ajustar la tarifa sugerida?
-
-La persona que decide es el gerente de operaciones de la ciudad. La ficha dice que mira el tablero cada semana, con revisión diaria de los fines de semana.
+Pregunta de negocio: ¿en qué zonas y horarios dar incentivos para que haya conductores, y cómo ajustar la tarifa sugerida?
 
 ## Integrantes
 
-| Rol | Nombre | Programa | Código | Correo | GitHub |
-| --- | --- | --- | --- | --- | --- |
-| Líder de proyecto y analista de negocio | Carlos Alberto Galviz Seni | No suministrado | 102110097 | Carlos.galviz@uac.edu.co | Carlosgalvizs |
-| Ingeniero de datos | Jesús Viloria | Ingeniería de Sistemas | 92310281 | jesus.viloria1@uac.edu.co | jesusv76 |
-| Desarrollador de la lógica | José Carlos Vargas | Ingeniería de Sistemas | 91520928 | jose.vargas47@uac.edu.co | jkarvar |
-| Desarrollador de pantallas | Armando Guerra | Ingeniería de Sistemas | 92310227 | armando.guerra1@uac.edu.co | AGSolutionsco |
-| Responsable de calidad y despliegue | Adela García Pautt | No suministrado | 102320006 | Adela.garcia@uac.edu.co | PENDIENTE |
+| Rol | Nombre | Código | Correo | GitHub |
+| --- | --- | --- | --- | --- |
+| Líder y analista | Carlos Alberto Galviz Seni | 102110097 | Carlos.galviz@uac.edu.co | Carlosgalvizs |
+| Ingeniero de datos | Jesús Viloria | 92310281 | jesus.viloria1@uac.edu.co | jesusv76 |
+| Desarrollador de la lógica | José Carlos Vargas | 91520928 | jose.vargas47@uac.edu.co | jkarvar |
+| Desarrollador de pantallas | Armando Guerra | 92310227 | armando.guerra1@uac.edu.co | AGSolutionsco |
+| Calidad y despliegue | Adela García Pautt | 102320006 | Adela.garcia@uac.edu.co | PENDIENTE |
 
-Carlos Alberto Galviz Seni queda como líder porque el grupo ya lo había confirmado en ese rol. El usuario de GitHub de Adela García Pautt no fue entregado: no se inventó.
+## Cómo instalar y ejecutar (local)
 
-## Tecnologías previstas
+1. Python 3.11+ y PostgreSQL con el esquema de `esquema.sql` ya aplicado.
+2. Clonar el repositorio y crear el entorno:
 
-Son las de la guía del curso. Todavía no hay aplicación funcionando.
-
-- Python y Dash, para las pantallas.
-- PostgreSQL, para los datos ya revisados y los usuarios.
-- GitHub, para el código del grupo.
-- Docker, para publicar igual en el computador y en el servidor del curso.
-- pandas y openpyxl, para leer los archivos del cliente en el Momento 2.
-
-## Estructura del repositorio
-
-```text
-tablero-tarifa-libre-grupo5/
-├── documentos/
-│   ├── Proyecto_BI_Grupo5_Momento1.docx
-│   └── Proyecto_BI_Grupo5_Momento1.pdf
-├── docs/
-│   ├── diagrama_base_de_datos.png
-│   ├── diagrama_base_de_datos.pdf
-│   └── boceto_tablero.png
-├── analisis/
-│   ├── informe_analisis_datos.md
-│   └── VERIFICACION_FINAL.md
-├── datos/
-│   └── README.md
-├── esquema.sql
-├── .env.ejemplo
-├── .gitignore
-└── README.md
+```powershell
+cd tablero-tarifa-libre-grupo5
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+py -m pip install -r requirements.txt
 ```
 
-`esquema.sql` traduce el diseño del Momento 1 a PostgreSQL. Todavía no está ejecutado en el servidor del curso: eso es del Momento 2.
+3. Copiar `.env.ejemplo` a `.env` y completar `DB_*` y `FLASK_SECRET_KEY` (nunca subir `.env`).
+4. Crear el primer administrador (si aún no existe):
 
-## Documentación de este momento
+```powershell
+py crear_admin.py
+```
 
-- `documentos/Proyecto_BI_Grupo5_Momento1.docx`: guía oficial diligenciada.
-- `documentos/Proyecto_BI_Grupo5_Momento1.pdf`: la misma entrega para el miércoles.
-- `docs/diagrama_base_de_datos.png` y `.pdf`: modelo relacional.
-- `docs/boceto_tablero.png`: pantalla principal en computador y en celular. No trae cifras del cliente.
-- `analisis/informe_analisis_datos.md`: inspección de los cuatro archivos, sin limpiarlos.
-- `analisis/VERIFICACION_FINAL.md`: revisión de este Momento 1.
+5. Crear o actualizar el usuario del docente (Momento 4):
 
-## Estado actual
+```powershell
+py crear_docente.py
+```
 
-Momento 1 documentado. Se revisó el ejemplo resuelto del Momento 2 (Arepa Dorada) solo para nivel de detalle; no se copió.
+6. Arrancar el tablero:
 
-El repositorio remoto ya existe. Todavía no está hecho:
+```powershell
+py app_carga.py
+```
 
-- Confirmar invitaciones a los cinco integrantes y al docente `jacrespoe`.
-- Un commit propio de cada integrante.
-- La base de datos en el servidor.
-- La carga de archivos.
-- El tablero programado.
-- La dirección pública del tablero. La asigna el docente desde el Momento 2.
+Abre `http://127.0.0.1:8050`. La primera pantalla es el inicio de sesión.
 
-## Próximas etapas
+## Pruebas automáticas
 
-1. Invitar a los integrantes y a `jacrespoe` si aún faltan.
-2. Momento 2: crear PostgreSQL y cargar los archivos, rechazando lo que no cumpla las reglas, sin corregir los Excel a mano.
-3. Momento 3: calcular los seis indicadores, filtros, detalle con clic, inicio de sesión y la vista de celular.
-4. Momento 4: pruebas automáticas, validación con el cliente y documentación al día.
+```powershell
+py -m pytest -q
+```
 
-## Invitaciones y commits
+Al cierre del Momento 4: **100 pruebas pasando** (ver `docs/evidencia_pytest_momento4.txt`). Incluyen reglas de carga, cuadre leídas = cargadas + rechazadas, `id_viaje` calificado con año, indicadores con datos hechos a mano y redirección al login sin sesión.
 
-1. En GitHub → Settings → Collaborators, invitar a:
-   - Carlosgalvizs
-   - jesusv76
-   - jkarvar
-   - AGSolutionsco (dueño del repo)
-   - Adela García Pautt, cuando exista su usuario
-   - Docente: `jacrespoe`
-2. Cada integrante hace, con su propia cuenta, al menos un cambio y su commit. Un commit hecho por otra persona no cuenta como aporte de quien no lo hizo.
+## Archivo de cierre (Momento 4)
 
-Nombre del archivo PDF para EXIA, cuando el líder lo entregue: `Proyecto_BI_Grupo5_Momento1.pdf`.
+- Grupo 5 → `Cliente3_solicitudes_viaje_noviembre.xlsx`
+- Cargarlo por la pantalla de **Carga** (perfil administrador), sin editar el Excel.
+- El periodo de carga admite hasta el **30/11/2026** (`reglas.PERIODO_HASTA`) para que noviembre entre sin intervención manual.
+- El cierre reutiliza `id_viaje` de 2025: la carga los guarda como `V…-2026` (ajuste registrado) para no perder el mes nuevo.
+- Carga local verificada: **6740 leídas · 6636 cargadas · 104 rechazadas**; noviembre 2026 aparece en el filtro (6636 solicitudes).
+
+## Publicación
+
+El Momento 3 dejó el tablero en local. En el Momento 4 debe quedar **publicado en internet** con HTTPS, login obligatorio y usuario `docente` administrador. Anoten aquí la URL cuando esté desplegada:
+
+- Dirección pública: `[PENDIENTE — completar al publicar]`
+- Base de datos: PostgreSQL del grupo / servidor del curso
+- Usuario docente: `docente@uac.edu.co` (contraseña solo en EXIA «Texto en línea»)
+
+## Documentación
+
+- `docs/decisiones.md` — decisiones y opciones descartadas
+- `documentos/` — entregas de Momentos 1–3 (y 4 al cerrar)
+- `analisis/` — inspección de archivos del cliente
+
+## Seguridad
+
+- Contraseñas con **bcrypt** en la tabla `usuario`.
+- Sin contraseñas en el código ni en este README.
+- Perfil **consulta** no ve la pantalla de carga ni la de usuarios.
+- Botón **Cerrar sesión** en el tablero.
+
+## Estado
+
+Momentos 1–3 en el repositorio. Momento 4 avanzado: 100 pytest OK, noviembre cargado en BD local, `docs/decisiones.md` y documento Word M4 armados; falta publicar la URL pública, repetir la carga por la UI allá y registrar la validación con el cliente asignado.
