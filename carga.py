@@ -44,6 +44,9 @@ def cargar_env(ruta=".env"):
 def conectar():
     import psycopg2
     cargar_env()
+    url = os.environ.get("DATABASE_URL")   # los hostings la entregan así
+    if url:
+        return psycopg2.connect(url)
     return psycopg2.connect(
         host=os.environ.get("DB_HOST", "localhost"),
         port=os.environ.get("DB_PORT", "5432"),
@@ -182,17 +185,4 @@ def main(rutas):
     try:
         for _, ruta, nombre, tipo in sorted(trabajos):
             r = cargar(conn, ruta, nombre, tipo)
-            print(f"{nombre}: leídas {r['leidas']} · cargadas {r['cargadas']} · rechazadas {r['rechazadas']}")
-            for motivo, n in r["motivos"]:
-                print(f"    {n:6}  {motivo}")
-        print()
-        for nombre, le, ca, re_, ok in cuadre(conn):
-            print(f"{'OK ' if ok else 'NO CUADRA'} {nombre}: {le} = {ca} + {re_}")
-    finally:
-        conn.close()
-
-
-if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        sys.exit(__doc__)
-    main(sys.argv[1:])
+            print(f"{nombre}: leídas {r['leidas']} · cargadas
