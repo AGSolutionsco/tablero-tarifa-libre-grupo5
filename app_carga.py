@@ -738,7 +738,7 @@ def crear_tablero():
                                 start_date=FECHA_INICIO_PREDETERMINADA,
                                 end_date=FECHA_FIN_PREDETERMINADA,
                                 min_date_allowed="2025-11-01",
-                                max_date_allowed="2026-10-31",
+                                max_date_allowed="2026-11-30",
                                 display_format="DD/MM/YYYY",
                                 start_date_placeholder_text="Fecha inicial",
                                 end_date_placeholder_text="Fecha final",
