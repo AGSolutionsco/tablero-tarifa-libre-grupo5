@@ -93,4 +93,34 @@ El Momento 3 dejó el tablero en local. En el Momento 4 debe quedar **publicado 
 
 ## Estado
 
-Momentos 1–3 en el repositorio. Momento 4 avanzado: 100 pytest OK, noviembre cargado en BD local, `docs/decisiones.md` y documento Word M4 armados; falta publicar la URL pública, repetir la carga por la UI allá y registrar la validación con el cliente asignado.
+Momentos 1–3 en el repositorio. Momento 4 terminado: 100 pytest OK, noviembre cargado en el tablero, `docs/decisiones.md` y documento Word M4 armados; falta publicar la URL pública, repetir la carga por la UI allá y registrar la validación con el cliente asignado.
+
+## Despliegue
+
+Dirección pública del tablero: https://tablero-tarifa-libre-grupo5.onrender.com/
+
+El tablero está publicado en Render como servicio web (plan gratuito) y se
+conecta a una base PostgreSQL alojada también en Render.
+
+### Cómo se publica
+1. El servicio lee el código de la rama `main` de este repositorio.
+2. Build: `pip install -r requirements.txt`
+3. Arranque: `gunicorn app_carga:server --bind 0.0.0.0:$PORT --timeout 180`
+4. Variables de entorno del servicio (no están en el repositorio):
+   `DATABASE_URL`, `FLASK_SECRET_KEY` y `SESSION_COOKIE_SECURE=true`.
+
+### Preparar la base de datos publicada
+1. Crear las tablas con `esquema.sql`.
+2. Cargar los archivos del cliente con `python carga.py`, apuntando a la base
+   publicada mediante la variable `DATABASE_URL`.
+3. Crear los usuarios con `python crear_admin.py` y `python crear_docente.py`.
+
+### Acceso
+Todas las pantallas exigen iniciar sesión. Los perfiles son administrador
+(carga datos y gestiona usuarios) y consulta (solo mira). Las contraseñas no
+están en el repositorio.
+
+### Nota
+El servicio gratuito se duerme tras 15 minutos sin visitas; la primera visita
+puede tardar cerca de un minuto. La base gratuita de Render expira 30 días
+después de crearse.
